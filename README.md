@@ -1,6 +1,47 @@
 # Cybersec Assistant
 
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Base Model](https://img.shields.io/badge/Base%20Model-Qwen2.5--1.5B--Instruct-6C5CE7?logo=huggingface&logoColor=white)](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+[![Dataset](https://img.shields.io/badge/Dataset-Trendyol%20Cybersec-FF9F43?logo=huggingface&logoColor=white)](https://huggingface.co/datasets/Trendyol/Trendyol-Cybersecurity-Instruction-Tuning-Dataset)
+[![Method](https://img.shields.io/badge/Method-4--bit%20QLoRA-00B894)](training/train_lora.py)
+[![Stack](https://img.shields.io/badge/PyTorch-Transformers%20%7C%20PEFT-EE4C2C?logo=pytorch&logoColor=white)](pyproject.toml)
+[![GPU](https://img.shields.io/badge/Trained%20On-NVIDIA%20RTX%204090-76B900?logo=nvidia&logoColor=white)](configs/train_config.yaml)
+[![Truncation](https://img.shields.io/badge/Test%20Truncation-0%2F15-2EA44F)](results/quality_comparison.json)
+
 Domain-adapted cybersecurity Q&A assistant built by fine-tuning **`Qwen/Qwen2.5-1.5B-Instruct`** on **`Trendyol/Trendyol-Cybersecurity-Instruction-Tuning-Dataset`** using **4-bit QLoRA** with assistant-only (`-100`) loss masking, followed by FP16 LoRA merging, automated evaluation, and interactive CLI inference.
+
+---
+
+## Demo & Execution Proof
+
+### Live Interactive Chat (`python inference/chat.py`)
+
+![Cybersec Assistant Live Chat](assets/chat_demo.png)
+
+<details>
+<summary><b>Verified Terminal Logs (Training, Perplexity & Quality Check)</b></summary>
+
+```text
+508/508 [21:41<00:00, 2.56s/it]
+{'eval_loss': '1.354', 'eval_runtime': '11.03', 'eval_samples_per_second': '20.39', 'eval_steps_per_second': '5.166', 'epoch': '2'}
+{'train_runtime': '1302', 'train_samples_per_second': '6.223', 'train_steps_per_second': '0.39', 'train_loss': '1.43', 'epoch': '2'}
+Saved LoRA adapter to models/qwen2.5-1.5b-cybersec-lora
+
+Merging models/qwen2.5-1.5b-cybersec-lora into Qwen/Qwen2.5-1.5B-Instruct...
+Saved merged model to models/qwen2.5-1.5b-cybersec-merged
+
+Perplexity (Qwen/Qwen2.5-1.5B-Instruct): 100%|██████████| 64/64 [00:01<00:00, 40.07it/s]
+Model: Qwen/Qwen2.5-1.5B-Instruct | Tokens: 9125 | Perplexity: 17.6124
+
+Perplexity (models/qwen2.5-1.5b-cybersec-merged): 100%|██████████| 64/64 [00:01<00:00, 42.32it/s]
+Model: models/qwen2.5-1.5b-cybersec-merged | Tokens: 9125 | Perplexity: 17.9068
+
+Quality (Qwen/Qwen2.5-1.5B-Instruct): 100%|██████████| 15/15 [01:45<00:00, 7.07s/it]
+Quality (models/qwen2.5-1.5b-cybersec-merged): 100%|██████████| 15/15 [01:01<00:00, 4.11s/it]
+Saved quality comparison to results/quality_comparison.json
+```
+
+</details>
 
 ---
 

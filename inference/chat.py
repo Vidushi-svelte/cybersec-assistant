@@ -19,8 +19,9 @@ def main() -> None:
 
     print(f"Loading {model_path}...")
     tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
     model = AutoModelForCausalLM.from_pretrained(
-        model_path, torch_dtype=torch.float16, device_map="auto", trust_remote_code=True
+        model_path, torch_dtype=torch.float16, device_map=device, trust_remote_code=True
     )
     model.eval()
     print("Ready! Type 'exit' to quit.\n")
