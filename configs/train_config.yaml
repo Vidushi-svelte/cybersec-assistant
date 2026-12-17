@@ -1,0 +1,37 @@
+model:
+  base_model: "Qwen/Qwen2.5-1.5B-Instruct"
+  max_length: 1024
+
+dataset:
+  name: "Trendyol/Trendyol-Cybersecurity-Instruction-Tuning-Dataset"
+  max_samples: 4500
+  train_ratio: 0.90
+  val_ratio: 0.05
+  test_ratio: 0.05
+  seed: 42
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+training:
+  output_dir: "models/qwen2.5-1.5b-cybersec-lora"
+  merged_dir: "models/qwen2.5-1.5b-cybersec-merged"
+  num_train_epochs: 2
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4
+  warmup_steps: 20
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 100
+  seed: 42
