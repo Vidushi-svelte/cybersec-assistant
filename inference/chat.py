@@ -38,7 +38,7 @@ def main() -> None:
         with torch.no_grad():
             out = model.generate(
                 **inputs,
-                max_new_tokens=300,
+                max_new_tokens=768,
                 do_sample=False,
                 pad_token_id=tokenizer.eos_token_id,
             )

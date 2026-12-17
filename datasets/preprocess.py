@@ -3,6 +3,7 @@
 import hashlib
 import json
 import random
+import re
 from pathlib import Path
 
 import yaml
@@ -20,13 +21,20 @@ def row_hash(row: dict[str, str]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def clean_escapes(text: str) -> str:
+    """Fix double-escaped newlines and quotes present in some dataset rows."""
+    text = re.sub(r"\\+n", "\n", text)
+    text = re.sub(r'\\+"', '"', text)
+    return text
+
+
 def normalize_row(raw: dict) -> dict[str, str] | None:
-    user = str(raw.get("user") or raw.get("instruction") or "").strip()
-    assistant = str(raw.get("assistant") or raw.get("output") or "").strip()
-    system = str(raw.get("system") or DEFAULT_SYSTEM).strip()
+    user = clean_escapes(str(raw.get("user") or raw.get("instruction") or "")).strip()
+    assistant = clean_escapes(str(raw.get("assistant") or raw.get("output") or "")).strip()
     if not user or not assistant:
         return None
-    return {"system": system, "user": user, "assistant": assistant}
+    # Use a uniform system prompt matching inference/chat.py and evaluation
+    return {"system": DEFAULT_SYSTEM, "user": user, "assistant": assistant}
 
 
 def write_jsonl(path: Path, rows: list[dict[str, str]]) -> None:

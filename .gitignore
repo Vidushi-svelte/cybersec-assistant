@@ -5,4 +5,5 @@ __pycache__/
 models/
 results/
 *.zip
+*.log
 datasets/*.jsonl

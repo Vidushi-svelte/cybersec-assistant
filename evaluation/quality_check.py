@@ -1,5 +1,6 @@
-   """Automated quality check: empty responses, truncation, and 5-gram repetition."""
+"""Automated quality check: empty responses, truncation, and 5-gram repetition."""
 
+import gc
 import json
 from pathlib import Path
 
@@ -17,7 +18,7 @@ def repetition_score(text: str, n: int = 5) -> float:
     return 1.0 - (len(set(ngrams)) / len(ngrams))
 
 
-def evaluate_model(model_path: str, test_rows: list[dict], max_new_tokens: int = 256) -> dict:
+def evaluate_model(model_path: str, test_rows: list[dict], max_new_tokens: int = 768) -> dict:
     tokenizer = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
         model_path, torch_dtype=torch.float16, device_map="auto", trust_remote_code=True
@@ -72,6 +73,9 @@ def main() -> None:
     ]
 
     base_res = evaluate_model(cfg["model"]["base_model"], test_rows)
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
     ft_res = evaluate_model(cfg["training"]["merged_dir"], test_rows)
 
     Path("results").mkdir(exist_ok=True)

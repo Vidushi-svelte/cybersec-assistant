@@ -16,7 +16,7 @@ def compute_perplexity(model_path: str, num_samples: int = 64, max_length: int =
     )
     model.eval()
 
-    ds = load_dataset("wikitext", "wikitext-2-raw-v1", split="test")
+    ds = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
     texts = [t for t in ds["text"] if len(t.strip()) > 100][:num_samples]
 
     total_nll = 0.0

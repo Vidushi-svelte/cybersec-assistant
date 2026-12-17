@@ -73,10 +73,16 @@ def main() -> None:
     # Drop examples where truncation removed all assistant tokens
     tokenized_ds = tokenized_ds.filter(lambda ex: any(lbl != -100 for lbl in ex["labels"]))
 
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU is required for 4-bit QLoRA training.")
+
+    use_bf16 = torch.cuda.is_bf16_supported()
+    compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
+
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_compute_dtype=compute_dtype,
         bnb_4bit_use_double_quant=True,
     )
     model = AutoModelForCausalLM.from_pretrained(
@@ -86,7 +92,9 @@ def main() -> None:
         trust_remote_code=True,
     )
     model.config.use_cache = False
-    model = prepare_model_for_kbit_training(model)
+    model = prepare_model_for_kbit_training(
+        model, gradient_checkpointing_kwargs={"use_reentrant": False}
+    )
 
     lora_config = LoraConfig(
         r=l_cfg["r"],
@@ -115,8 +123,13 @@ def main() -> None:
         save_strategy="steps",
         save_steps=10 if args.smoke_test else t_cfg["save_steps"],
         save_total_limit=2,
-        fp16=True,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        bf16=use_bf16,
+        fp16=not use_bf16,
         gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
         report_to="none",
         seed=t_cfg["seed"],
     )

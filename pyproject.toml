@@ -20,5 +20,9 @@ eval = [
     "openai>=1.50.0",
 ]
 
+[tool.setuptools]
+packages = []
+py-modules = []
+
 [tool.ruff]
 line-length = 100

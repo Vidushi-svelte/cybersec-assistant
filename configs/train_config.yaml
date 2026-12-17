@@ -1,6 +1,6 @@
 model:
   base_model: "Qwen/Qwen2.5-1.5B-Instruct"
-  max_length: 1024
+  max_length: 1536
 
 dataset:
   name: "Trendyol/Trendyol-Cybersecurity-Instruction-Tuning-Dataset"
@@ -27,8 +27,8 @@ training:
   output_dir: "models/qwen2.5-1.5b-cybersec-lora"
   merged_dir: "models/qwen2.5-1.5b-cybersec-merged"
   num_train_epochs: 2
-  per_device_train_batch_size: 2
-  gradient_accumulation_steps: 8
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
   learning_rate: 2.0e-4
   warmup_steps: 20
   logging_steps: 10
