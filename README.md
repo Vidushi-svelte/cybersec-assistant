@@ -7,6 +7,7 @@
 [![Stack](https://img.shields.io/badge/PyTorch-Transformers%20%7C%20PEFT-EE4C2C?logo=pytorch&logoColor=white)](pyproject.toml)
 [![GPU](https://img.shields.io/badge/Trained%20On-NVIDIA%20RTX%204090-76B900?logo=nvidia&logoColor=white)](configs/train_config.yaml)
 [![Truncation](https://img.shields.io/badge/Test%20Truncation-0%2F15-2EA44F)](results/quality_comparison.json)
+[![Unit Tests](https://img.shields.io/badge/Unit%20Tests-14%20Passed-2EA44F)](tests/test_pipeline.py)
 
 Domain-adapted cybersecurity Q&A assistant built by fine-tuning **`Qwen/Qwen2.5-1.5B-Instruct`** on **`Trendyol/Trendyol-Cybersecurity-Instruction-Tuning-Dataset`** using **4-bit QLoRA** with assistant-only (`-100`) loss masking, followed by FP16 LoRA merging, automated evaluation, and interactive CLI inference.
 
@@ -55,6 +56,7 @@ Saved quality comparison to results/quality_comparison.json
 - `evaluation/quality_check.py` — Compares base vs. merged models on 15 held-out test prompts for empty responses, truncation (`max_new_tokens=768`), and 5-gram repetition, saving `results/quality_comparison.json`.
 - `evaluation/llm_judge.py` — Optional blind, double-pass, position-swapped LLM-as-a-Judge (supports OpenAI-compatible APIs and native Gemini REST via `.env`).
 - `inference/chat.py` — Interactive CLI chat using the merged FP16 model.
+- `tests/test_pipeline.py` — Offline `unittest` suite covering preprocessing, `-100` masking, repetition scoring, and judge parsing.
 - `notebooks/kaggle_runner.ipynb` — Step-by-step Kaggle T4 notebook runner.
 
 ---
@@ -112,6 +114,12 @@ python evaluation/llm_judge.py
 python inference/chat.py
 ```
 
+### 7. Run Unit Tests (Offline)
+Runs without GPU, Hugging Face downloads, or API keys:
+```bash
+python -m unittest discover -s tests -v
+```
+
 ---
 
 ## Results (2-Epoch QLoRA Run)
@@ -130,6 +138,17 @@ python inference/chat.py
 | **Mean 5-Gram Repetition** | `0.003` | **`0.0`** |
 
 Full base vs. fine-tuned prompt/response outputs are saved in [`results/quality_comparison.json`](results/quality_comparison.json).
+
+### Unit Test Suite (`tests/test_pipeline.py`)
+
+All **14 unit tests** pass offline in `0.003s` via `python -m unittest discover -s tests -v`:
+
+| Module | Covered Behavior | Tests | Status |
+| :--- | :--- | :---: | :---: |
+| `datasets/preprocess.py` | `normalize_row` (standard fields, `instruction`/`output` fallback, empty-row drop, escape cleanup), `row_hash` deduplication, `write_jsonl` | `5` | Passed |
+| `training/train_lora.py` | `format_messages` (with/without `system`), `tokenize_and_mask` (`-100` prompt-only masking, real assistant IDs, truncation) | `4` | Passed |
+| `evaluation/quality_check.py` | `repetition_score` (short text, unique text, repeated 5-gram) | `3` | Passed |
+| `evaluation/llm_judge.py` | `judge_pair` verdict parsing (`A`, `B`, `TIE`) for OpenAI & Gemini paths | `2` | Passed |
 
 ---
 
