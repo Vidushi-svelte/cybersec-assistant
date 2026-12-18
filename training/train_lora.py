@@ -5,7 +5,6 @@ from pathlib import Path
 
 import torch
 import yaml
-from datasets import load_dataset
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (
     AutoModelForCausalLM,
@@ -15,6 +14,8 @@ from transformers import (
     Trainer,
     TrainingArguments,
 )
+
+from datasets import load_dataset
 
 
 def format_messages(example: dict) -> list[dict[str, str]]:
@@ -28,15 +29,17 @@ def format_messages(example: dict) -> list[dict[str, str]]:
 
 def tokenize_and_mask(example: dict, tokenizer, max_length: int) -> dict:
     messages = format_messages(example)
-    full_text = tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=False
-    )
+    full_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
     prompt_text = tokenizer.apply_chat_template(
         messages[:-1], tokenize=False, add_generation_prompt=True
     )
 
-    full_tok = tokenizer(full_text, truncation=True, max_length=max_length, add_special_tokens=False)
-    prompt_tok = tokenizer(prompt_text, truncation=True, max_length=max_length, add_special_tokens=False)
+    full_tok = tokenizer(
+        full_text, truncation=True, max_length=max_length, add_special_tokens=False
+    )
+    prompt_tok = tokenizer(
+        prompt_text, truncation=True, max_length=max_length, add_special_tokens=False
+    )
 
     input_ids = full_tok["input_ids"]
     prompt_len = min(len(prompt_tok["input_ids"]), len(input_ids))

@@ -11,7 +11,6 @@ from pathlib import Path
 from openai import OpenAI, RateLimitError
 from tqdm import tqdm
 
-
 JUDGE_PROMPT = """You are a senior cybersecurity engineer. Compare two answers to the same question.
 Pick which answer is more technically accurate, complete, and clear.
 Reply with ONLY one word: "A", "B", or "TIE".
@@ -81,10 +80,18 @@ def judge_pair_gemini(api_key: str, judge_model: str, prompt: str) -> str:
 
 
 def judge_pair(
-    client: OpenAI | None, api_key: str, base_url: str | None, judge_model: str, q: str, a: str, b: str
+    client: OpenAI | None,
+    api_key: str,
+    base_url: str | None,
+    judge_model: str,
+    q: str,
+    a: str,
+    b: str,
 ) -> str:
     prompt = JUDGE_PROMPT.format(question=q, answer_a=a, answer_b=b)
-    if (base_url and "generativelanguage.googleapis.com" in base_url) or judge_model.startswith("gemini"):
+    if (base_url and "generativelanguage.googleapis.com" in base_url) or judge_model.startswith(
+        "gemini"
+    ):
         return judge_pair_gemini(api_key, judge_model, prompt)
 
     assert client is not None
@@ -124,11 +131,15 @@ def main() -> None:
     load_dotenv()
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
-        raise RuntimeError("Set OPENAI_API_KEY (or compatible endpoint) before running llm_judge.py")
+        raise RuntimeError(
+            "Set OPENAI_API_KEY (or compatible endpoint) before running llm_judge.py"
+        )
 
     base_url = os.environ.get("OPENAI_BASE_URL")
     judge_model = os.environ.get("JUDGE_MODEL", "gpt-4o-mini")
-    use_gemini = (base_url and "generativelanguage.googleapis.com" in base_url) or judge_model.startswith("gemini")
+    use_gemini = (
+        base_url and "generativelanguage.googleapis.com" in base_url
+    ) or judge_model.startswith("gemini")
     client = None if use_gemini else OpenAI(api_key=api_key, base_url=base_url)
 
     data = json.loads(Path("results/quality_comparison.json").read_text(encoding="utf-8"))

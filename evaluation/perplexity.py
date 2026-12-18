@@ -4,9 +4,10 @@ import argparse
 import math
 
 import torch
-from datasets import load_dataset
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from datasets import load_dataset
 
 
 def compute_perplexity(model_path: str, num_samples: int = 64, max_length: int = 512) -> float:

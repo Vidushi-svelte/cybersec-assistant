@@ -57,6 +57,7 @@ Saved quality comparison to results/quality_comparison.json
 - `evaluation/llm_judge.py` — Optional blind, double-pass, position-swapped LLM-as-a-Judge (supports OpenAI-compatible APIs and native Gemini REST via `.env`).
 - `inference/chat.py` — Interactive CLI chat using the merged FP16 model.
 - `tests/test_pipeline.py` — Offline `unittest` suite covering preprocessing, `-100` masking, repetition scoring, and judge parsing.
+- `.pre-commit-config.yaml` — Automated Git hooks for Ruff linting/formatting, YAML/JSON/large-file/secret checks, and offline unit tests.
 - `notebooks/kaggle_runner.ipynb` — Step-by-step Kaggle T4 notebook runner.
 
 ---
@@ -118,6 +119,13 @@ python inference/chat.py
 Runs without GPU, Hugging Face downloads, or API keys:
 ```bash
 python -m unittest discover -s tests -v
+```
+
+### 8. Pre-commit Hooks (Lint, Format & Tests on Commit)
+```bash
+pip install pre-commit
+pre-commit install
+pre-commit run --all-files
 ```
 
 ---

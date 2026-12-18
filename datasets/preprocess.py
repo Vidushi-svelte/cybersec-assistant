@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 
 import yaml
-from datasets import load_dataset
 
+from datasets import load_dataset
 
 DEFAULT_SYSTEM = (
     "You are a knowledgeable cybersecurity assistant. Provide clear, accurate, "

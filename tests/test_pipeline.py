@@ -118,7 +118,7 @@ class TestPreprocess(unittest.TestCase):
     def test_normalize_row_standard_fields_and_escape_cleanup(self) -> None:
         raw = {
             "system": "Custom system prompt",
-            "user": "Explain SQLi\\n\\nwith \\\"examples\\\".",
+            "user": 'Explain SQLi\\n\\nwith \\"examples\\".',
             "assistant": "Use parameterized\\\\n\\\\nqueries.",
         }
         row = preprocess.normalize_row(raw)

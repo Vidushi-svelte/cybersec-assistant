@@ -6,7 +6,6 @@ import torch
 import yaml
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-
 SYSTEM_PROMPT = (
     "You are a knowledgeable cybersecurity assistant. Provide clear, accurate, "
     "and well-structured technical answers."
